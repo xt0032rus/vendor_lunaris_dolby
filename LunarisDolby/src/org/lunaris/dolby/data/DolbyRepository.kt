@@ -61,6 +61,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
                 DolbyConstants.dlog(TAG, "Lost audio effect control, recreating")
                 dolbyEffect.release()
                 dolbyEffect = createDolbyEffect()
+                advancedCapabilities.clear()
                 restoreSavedProfileIfNeeded()
             }
         } catch (e: Exception) {
@@ -114,9 +115,63 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
                 dolbyEffect.setDapParameter(DsParam.VOLUME_LEVELER_ENABLE, volumeLeveler, profile)
             }
             
+            restoreAdvancedSettings(profile)
+
             DolbyConstants.dlog(TAG, "Successfully restored all settings for profile $profile")
         } catch (e: Exception) {
             DolbyConstants.dlog(TAG, "Failed to restore profile settings: ${e.message}")
+        }
+    }
+
+    private val advancedCapabilities = mutableMapOf<Int, Map<AdvancedParameter, Int>>()
+    private var lastAdvancedError: String? = null
+
+    fun getAdvancedSettings(profile: Int): Map<AdvancedParameter, Int> {
+        if (audioManager.mode != AudioManager.MODE_NORMAL) return emptyMap()
+        val capabilities = advancedCapabilities.getOrPut(profile) {
+            AdvancedParameter.values().mapNotNull { setting ->
+                try {
+                    val actual = dolbyEffect.getDapParameterInt(setting.param, profile)
+                    setting to actual.coerceIn(0, setting.maximum)
+                } catch (e: Exception) {
+                    null
+                }
+            }.toMap()
+        }
+        val speaker = checkIsOnSpeaker()
+        return capabilities.filterKeys { !it.speakerOnly || speaker }.mapValues { (setting, actual) ->
+            getProfilePrefs(profile).getInt(setting.preferenceKey, actual).coerceIn(0, setting.maximum)
+        }
+    }
+
+    fun setAdvancedSetting(profile: Int, setting: AdvancedParameter, value: Int) {
+        check(audioManager.mode == AudioManager.MODE_NORMAL) { "Optional processing unavailable during communication" }
+        require(value in 0..setting.maximum)
+        if (setting.speakerOnly && !checkIsOnSpeaker()) return
+        checkEffect()
+        // Read support before writing, and save only a successful command.
+        dolbyEffect.getDapParameterInt(setting.param, profile)
+        try {
+            dolbyEffect.setDapParameter(setting.param, value, profile)
+            getProfilePrefs(profile).edit().putInt(setting.preferenceKey, value).apply()
+            lastAdvancedError = null
+        } catch (e: Exception) {
+            lastAdvancedError = "${setting.name}: ${e.javaClass.simpleName}: ${e.message}"
+            throw e
+        }
+    }
+
+    private fun restoreAdvancedSettings(profile: Int) {
+        val prefs = getProfilePrefs(profile)
+        for (setting in AdvancedParameter.values()) {
+            if (!prefs.contains(setting.preferenceKey)) continue
+            try {
+                setAdvancedSetting(profile, setting,
+                    prefs.getInt(setting.preferenceKey, 0).coerceIn(0, setting.maximum))
+            } catch (e: Exception) {
+                // An unsupported optional parameter must not block other settings.
+                DolbyConstants.dlog(TAG, "Optional parameter ${setting.name}: ${e.message}")
+            }
         }
     }
 
@@ -755,6 +810,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
         try {
             checkEffect()
             dolbyEffect.resetProfileSpecificSettings(profile)
+            advancedCapabilities.remove(profile)
             context.deleteSharedPreferences("profile_$profile")
         } catch (e: Exception) {
             DolbyConstants.dlog(TAG, "Error resetting profile: ${e.message}")

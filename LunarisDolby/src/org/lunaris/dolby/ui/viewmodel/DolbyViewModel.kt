@@ -22,6 +22,8 @@ import kotlinx.coroutines.cancelChildren
 class DolbyViewModel(application: Application) : AndroidViewModel(application) {
 
     private val commands = DspCommandQueue { DolbyConstants.dlog(TAG, "DSP command failed: ${it.message}") }
+    private val _advanced = MutableStateFlow<Map<AdvancedParameter, Int>>(emptyMap())
+    val advanced: StateFlow<Map<AdvancedParameter, Int>> = _advanced.asStateFlow()
 
     private val repository = DolbyRepository(application)
 
@@ -84,6 +86,7 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                     bandMode = bandMode
                 )
                 
+                _advanced.value = repository.getAdvancedSettings(profile)
                 val profileSettings = ProfileSettings(
                     profile = profile,
                     ieqPreset = repository.getIeqPreset(profile),
@@ -316,6 +319,18 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
     
+    fun setAdvancedSetting(setting: AdvancedParameter, value: Int) {
+        commands.submit("advanced:${setting.name}") {
+            try {
+                repository.setAdvancedSetting(repository.getCurrentProfile(), setting, value)
+                loadSettings()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Optional parameter failed: ${e.message}")
+                _advanced.value = _advanced.value - setting
+            }
+        }
+    }
+
     override fun onCleared() {
         DolbyConstants.dlog(TAG, "ViewModel onCleared")
         isCleared = true

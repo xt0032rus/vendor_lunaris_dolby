@@ -90,6 +90,9 @@ class DeviceStateManager(private val context: Context) {
         editor.putInt(KEY_EQ_BAND_COUNT, gains.size)
         editor.putString(KEY_EQ_GAINS, gains.joinToString(",") { it.gain.toString() })
 
+        for ((setting, value) in repository.getAdvancedSettings(profile)) {
+            editor.putInt(setting.preferenceKey, value)
+        }
         editor.apply()
         DolbyConstants.dlog(TAG,
             "Snapshot saved for device=$deviceKey profile=$profile bands=${gains.size} v=$SNAPSHOT_VERSION")
@@ -161,6 +164,16 @@ class DeviceStateManager(private val context: Context) {
                 }
             }
 
+            for (setting in org.lunaris.dolby.domain.models.AdvancedParameter.values()) {
+                if (prefs.contains(setting.preferenceKey)) {
+                    try {
+                        repository.setAdvancedSetting(profile, setting,
+                            prefs.getInt(setting.preferenceKey, 0).coerceIn(0, setting.maximum))
+                    } catch (e: Exception) {
+                        DolbyConstants.dlog(TAG, "Skipping optional ${setting.name}: ${e.message}")
+                    }
+                }
+            }
             DolbyConstants.dlog(TAG,
                 "Snapshot restored for device=$deviceKey profile=$profile v=$storedVersion")
             true

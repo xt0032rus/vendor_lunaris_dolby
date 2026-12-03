@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dolby_extra_processing">Дополнительная обработка</string>
+    <string name="dolby_optional_hint">Показаны только параметры, доступные для чтения на этом устройстве. Их действие зависит от активного профиля и аудиовыхода.</string>
+    <string name="dolby_ieq_amount">Интенсивность интеллектуального эквалайзера</string>
+    <string name="dolby_dialogue_ducking">Приглушение фона для диалогов</string>
+    <string name="dolby_virtual_bass">Виртуальный бас (динамик)</string>
+    <string name="dolby_reverb_enable">Подавление реверберации</string>
+    <string name="dolby_reverb_amount">Сила подавления реверберации</string>
+    <string name="dolby_leveler_amount">Сила выравнивания громкости</string>
+</resources>

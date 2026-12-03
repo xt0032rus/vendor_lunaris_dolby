@@ -109,6 +109,7 @@ private fun ModernAdvancedSettingsContent(
     bottomPadding: Dp,
     modifier: Modifier = Modifier
 ) {
+    val advanced by viewModel.advanced.collectAsState()
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         state = listState,
@@ -308,6 +309,32 @@ private fun ModernAdvancedSettingsContent(
                                     onValueChange = { viewModel.setDialogueEnhancerAmount(it.toInt()) },
                                     valueRange = 1f..12f,
                                     steps = 10
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            if (advanced.isNotEmpty()) {
+                item {
+                    ModernSettingsCard(
+                        title = stringResource(R.string.dolby_extra_processing), icon = Icons.Default.Tune
+                    ) {
+                        Text(stringResource(R.string.dolby_optional_hint), style = MaterialTheme.typography.bodySmall)
+                        for ((setting, value) in advanced) {
+                            if (setting.maximum == 1) {
+                                ModernSettingSwitch(
+                                    title = stringResource(setting.label),
+                                    subtitle = "",
+                                    checked = value != 0,
+                                    onCheckedChange = { viewModel.setAdvancedSetting(setting, if (it) 1 else 0) },
+                                    icon = Icons.Default.Tune
+                                )
+                            } else {
+                                ModernSettingSlider(
+                                    title = stringResource(setting.label), value = value,
+                                    onValueChange = { viewModel.setAdvancedSetting(setting, it.toInt()) },
+                                    valueRange = 0f..setting.maximum.toFloat(), steps = setting.maximum - 1
                                 )
                             }
                         }
