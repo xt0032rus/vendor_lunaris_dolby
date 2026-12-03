@@ -26,9 +26,9 @@ class DeviceStateManager(private val context: Context) {
                 "bt_${addr.replace(":", "_")}"
             }
             AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-            AudioDeviceInfo.TYPE_WIRED_HEADSET,
+            AudioDeviceInfo.TYPE_WIRED_HEADSET -> "wired_headphones"
             AudioDeviceInfo.TYPE_USB_HEADSET,
-            AudioDeviceInfo.TYPE_USB_DEVICE -> "wired_headphones"
+            AudioDeviceInfo.TYPE_USB_DEVICE -> "usb_audio"
             AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "builtin_speaker"
             else -> "device_type_${device.type}"
         }

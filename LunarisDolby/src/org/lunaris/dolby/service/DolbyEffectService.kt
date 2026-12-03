@@ -29,11 +29,30 @@ class DolbyEffectService : Service() {
     }
     private val isDeviceStateMemoryEnabled: Boolean
         get() = dolbyPrefs.getBoolean(DolbyConstants.PREF_DEVICE_STATE_MEMORY, false)
-    private val handler = Handler()
+    private val handler = Handler(android.os.Looper.getMainLooper())
     private lateinit var repository: DolbyRepository
     private lateinit var deviceStateManager: DeviceStateManager
     private var previousActiveDevice: AudioDeviceInfo? = null
     private var hadActivePlayback = false
+    private var profilePrefs: SharedPreferences? = null
+    private val saveSnapshot = Runnable {
+        if (isDeviceStateMemoryEnabled) previousActiveDevice?.let {
+            deviceStateManager.saveSnapshot(deviceStateManager.deviceKey(it), repository)
+        }
+    }
+    private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == DolbyConstants.PREF_PROFILE) observeProfilePreferences()
+        handler.removeCallbacks(saveSnapshot)
+        if (isDeviceStateMemoryEnabled) handler.postDelayed(saveSnapshot, 600)
+    }
+
+    private fun observeProfilePreferences() {
+        profilePrefs?.unregisterOnSharedPreferenceChangeListener(settingsListener)
+        val profile = dolbyPrefs.getString(DolbyConstants.PREF_PROFILE, "0")?.toIntOrNull() ?: 0
+        profilePrefs = getSharedPreferences("profile_$profile", Context.MODE_PRIVATE).also {
+            it.registerOnSharedPreferenceChangeListener(settingsListener)
+        }
+    }
 
     private val audioDeviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<AudioDeviceInfo>) {
@@ -85,12 +104,15 @@ class DolbyEffectService : Service() {
             repository.applySavedState()
         }
 
+        dolbyPrefs.registerOnSharedPreferenceChangeListener(settingsListener)
+        observeProfilePreferences()
         audioManager.registerAudioDeviceCallback(audioDeviceCallback, handler)
         audioManager.registerAudioPlaybackCallback(playbackCallback, handler)
         Log.d(TAG, "Dolby effect service created")
     }
 
     private fun handleDeviceChange() {
+        handler.removeCallbacks(saveSnapshot)
         val newDevice = getCurrentOutputDevice()
         val oldDevice = previousActiveDevice
 
@@ -163,6 +185,8 @@ class DolbyEffectService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        dolbyPrefs.unregisterOnSharedPreferenceChangeListener(settingsListener)
+        profilePrefs?.unregisterOnSharedPreferenceChangeListener(settingsListener)
         if (isDeviceStateMemoryEnabled) {
             previousActiveDevice?.let { device ->
                 val key = deviceStateManager.deviceKey(device)
@@ -172,6 +196,7 @@ class DolbyEffectService : Service() {
         audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
         audioManager.unregisterAudioPlaybackCallback(playbackCallback)
         handler.removeCallbacksAndMessages(null)
+        repository.close()
         Log.d(TAG, "Dolby effect service destroyed")
     }
 
