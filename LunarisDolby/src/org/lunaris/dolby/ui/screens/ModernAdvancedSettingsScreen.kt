@@ -7,6 +7,9 @@
 
 package org.lunaris.dolby.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -110,6 +113,26 @@ private fun ModernAdvancedSettingsContent(
     modifier: Modifier = Modifier
 ) {
     val advanced by viewModel.advanced.collectAsState()
+    val diagnostics by viewModel.diagnostics.collectAsState()
+    var showDiagnostics by remember { mutableStateOf(false) }
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) {
+        uri -> if (uri != null) viewModel.exportDiagnostics(uri)
+    }
+    if (showDiagnostics) {
+        AlertDialog(
+            onDismissRequest = { showDiagnostics = false },
+            title = { Text(stringResource(R.string.dolby_diagnostics)) },
+            text = { LazyColumn { item { SelectionContainer { Text(diagnostics) } } } },
+            confirmButton = {
+                TextButton(onClick = { export.launch("LunarisDolby-diagnostics.txt") }) {
+                    Text(stringResource(R.string.dolby_export_diagnostics))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDiagnostics = false }) { Text(stringResource(android.R.string.ok)) }
+            }
+        )
+    }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         state = listState,
@@ -123,6 +146,11 @@ private fun ModernAdvancedSettingsContent(
                 title = stringResource(R.string.dolby_category_adv_settings),
                 subtitle = stringResource(R.string.dolby_advanced_summary),
             )
+        }
+        item {
+            OutlinedButton(onClick = { viewModel.refreshDiagnostics(); showDiagnostics = true }) {
+                Text(stringResource(R.string.dolby_diagnostics))
+            }
         }
         if (state.settings.enabled) {
             item {

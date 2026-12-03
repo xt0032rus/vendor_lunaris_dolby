@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="dolby_diagnostics">Диагностика звука</string>
+    <string name="dolby_export_diagnostics">Экспорт отчёта</string>
     <string name="dolby_extra_processing">Дополнительная обработка</string>
     <string name="dolby_optional_hint">Показаны только параметры, доступные для чтения на этом устройстве. Их действие зависит от активного профиля и аудиовыхода.</string>
     <string name="dolby_ieq_amount">Интенсивность интеллектуального эквалайзера</string>

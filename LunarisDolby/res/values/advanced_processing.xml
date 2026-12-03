@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="dolby_diagnostics">Audio diagnostics</string>
+    <string name="dolby_export_diagnostics">Export report</string>
     <string name="dolby_extra_processing">Additional processing</string>
     <string name="dolby_optional_hint">Only parameters readable from this device are shown. Their effect depends on the active profile and audio route.</string>
     <string name="dolby_ieq_amount">Intelligent EQ intensity</string>

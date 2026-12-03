@@ -24,6 +24,8 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
     private val commands = DspCommandQueue { DolbyConstants.dlog(TAG, "DSP command failed: ${it.message}") }
     private val _advanced = MutableStateFlow<Map<AdvancedParameter, Int>>(emptyMap())
     val advanced: StateFlow<Map<AdvancedParameter, Int>> = _advanced.asStateFlow()
+    private val _diagnostics = MutableStateFlow("")
+    val diagnostics: StateFlow<String> = _diagnostics.asStateFlow()
 
     private val repository = DolbyRepository(application)
 
@@ -325,8 +327,26 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 repository.setAdvancedSetting(repository.getCurrentProfile(), setting, value)
                 loadSettings()
             } catch (e: Exception) {
-                DolbyConstants.dlog(TAG, "Optional parameter failed: ${e.message}")
+                _diagnostics.value = "${setting.name}: ${e.javaClass.simpleName}: ${e.message}"
                 _advanced.value = _advanced.value - setting
+            }
+        }
+    }
+
+    fun refreshDiagnostics() {
+        commands.submit("diagnostics") { _diagnostics.value = repository.diagnosticReport() }
+    }
+
+    fun exportDiagnostics(uri: android.net.Uri) {
+        commands.submit {
+            try {
+                val report = repository.diagnosticReport()
+                getApplication<Application>().contentResolver.openOutputStream(uri, "wt")
+                    ?.bufferedWriter()?.use { it.write(report) }
+                    ?: error("Cannot open diagnostic document")
+                _diagnostics.value = report
+            } catch (e: Exception) {
+                _diagnostics.value = "Export failed: ${e.message}"
             }
         }
     }
