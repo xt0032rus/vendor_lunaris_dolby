@@ -12,6 +12,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.R
+import org.lunaris.dolby.data.DspCommandQueue
 import org.lunaris.dolby.data.DolbyRepository
 import org.lunaris.dolby.data.autoeq.*
 import org.lunaris.dolby.domain.models.*
@@ -24,6 +25,7 @@ import kotlinx.coroutines.cancelChildren
 
 class EqualizerViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val commands = DspCommandQueue { DolbyConstants.dlog(TAG, "EQ command failed: ${it.message}") }
     private val repository = DolbyRepository(application)
     private val context = application
     
@@ -88,7 +90,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
     fun loadEqualizer() {
         if (isCleared) return
         
-        viewModelScope.launch(Dispatchers.IO) {
+        commands.submit("reload") {
             try {
                 currentProfile = repository.getCurrentProfile()
                 currentBandMode = repository.getBandMode()
@@ -178,12 +180,12 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
         val state = _uiState.value
         if (state !is EqualizerUiState.Success) return
 
-        viewModelScope.launch(Dispatchers.IO) {
+        commands.submit {
             try {
                 val parsedAutoEq = parseAutoEqString(autoEqString)
                 if (parsedAutoEq.isEmpty()) {
                     DolbyConstants.dlog(TAG, "Failed to parse AutoEQ string")
-                    return@launch
+                    return@submit
                 }
 
                 val targetFreqs = when (currentBandMode) {
@@ -301,7 +303,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun setBandMode(mode: BandMode) {
-        viewModelScope.launch(Dispatchers.IO) {
+        commands.submit {
             try {
                 repository.setBandMode(mode)
                 currentBandMode = mode
@@ -313,7 +315,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun setPreset(preset: EqualizerPreset) {
-        viewModelScope.launch(Dispatchers.IO) {
+        commands.submit {
             try {
                 val targetGains = if (preset.bandMode != currentBandMode) {
                     convertPresetToBandMode(preset, currentBandMode)
@@ -388,7 +390,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun setBandGain(index: Int, gain: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
+        commands.submit("band:$index") {
             try {
                 val state = _uiState.value
                 if (state is EqualizerUiState.Success) {
@@ -399,10 +401,11 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
                             "Cannot edit ${state.currentPreset.bandMode.displayName} preset in ${currentBandMode.displayName} mode. " +
                             "Switch to ${state.currentPreset.bandMode.displayName} or select a different preset."
                         )
-                        return@launch
+                        return@submit
                     }
                     val newBandGains = state.bandGains.toMutableList()
                     newBandGains[index] = newBandGains[index].copy(gain = gain)
+                    _uiState.value = state.copy(bandGains = newBandGains)
                     repository.setEqualizerGains(currentProfile, newBandGains, currentBandMode)
                     loadEqualizer()
                 }
@@ -424,7 +427,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
             return context.getString(R.string.dolby_geq_preset_name_too_long)
         }
         
-        viewModelScope.launch(Dispatchers.IO) {
+        commands.submit {
             try {
                 repository.addUserPreset(name.trim(), state.bandGains, currentBandMode)
                 loadEqualizer()
@@ -439,7 +442,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
     fun deletePreset(preset: EqualizerPreset) {
         if (!preset.isUserDefined) return
         
-        viewModelScope.launch(Dispatchers.IO) {
+        commands.submit {
             try {
                 repository.deleteUserPreset(preset.name)
                 loadEqualizer()
@@ -461,7 +464,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
             return context.getString(R.string.dolby_geq_preset_name_too_long)
         }
         
-        viewModelScope.launch(Dispatchers.IO) {
+        commands.submit {
             try {
                 repository.addUserPreset(
                     preset.name.trim(), 
@@ -478,7 +481,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun resetGains() {
-        viewModelScope.launch(Dispatchers.IO) {
+        commands.submit {
             try {
                 val flatPreset = getBuiltInPresets(currentBandMode).first()
                 repository.setEqualizerGains(currentProfile, flatPreset.bandGains, currentBandMode)
@@ -494,7 +497,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.coroutineContext.cancelChildren()
         profileChangeJob?.cancel()
         profileChangeJob = null
-        repository.close()
+        commands.close { repository.close() }
         super.onCleared()
     }
     

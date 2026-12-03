@@ -384,12 +384,15 @@ fun ModernSettingSlider(
 ) {
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
-    var sliderValue by remember(value) { mutableFloatStateOf(value.toFloat()) }
+    var dragging by remember { mutableStateOf(false) }
+    var sliderValue by remember { mutableFloatStateOf(value.toFloat()) }
     var lastHapticValue by remember { mutableIntStateOf(value) }
 
     LaunchedEffect(value) {
-        sliderValue = value.toFloat()
-        lastHapticValue = value
+        if (!dragging) {
+            sliderValue = value.toFloat()
+            lastHapticValue = value
+        }
     }
 
     val displayValue = sliderValue.toInt()
@@ -425,6 +428,7 @@ fun ModernSettingSlider(
         Slider(
             value = sliderValue,
             onValueChange = { newValue ->
+                dragging = true
                 val intValue = newValue.toInt()
                 if (intValue != lastHapticValue) {
                     scope.launch {
@@ -434,6 +438,10 @@ fun ModernSettingSlider(
                 }
                 sliderValue = newValue
                 onValueChange(newValue)
+            },
+            onValueChangeFinished = {
+                dragging = false
+                onValueChange(sliderValue)
             },
             valueRange = valueRange,
             steps = steps,
