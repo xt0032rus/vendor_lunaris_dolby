@@ -2,4 +2,13 @@
 <resources>
     <string name="dolby_headroom">EQ headroom</string>
     <string name="dolby_headroom_hint">Removes positive graphic EQ boosts to reduce overload risk. Deep curves are compressed to fit the EQ range. Original settings are kept. Other effects can still raise the level.</string>
+    <string name="dolby_backup_title">Settings backup</string>
+    <string name="dolby_backup_export">Export all settings</string>
+    <string name="dolby_backup_import">Restore settings</string>
+    <string name="dolby_backup_hint">Includes presets, application profiles, device profiles and processing settings. Downloaded AutoEQ cache is excluded. Device profiles may contain Bluetooth addresses.</string>
+    <string name="dolby_backup_confirm">Replace current Dolby settings with this backup? Existing settings and saved profiles will be replaced.</string>
+    <string name="dolby_backup_exported">Settings backup saved</string>
+    <string name="dolby_backup_restored">Settings restored. Reopen other settings pages to refresh their controls.</string>
+    <string name="dolby_backup_error">Settings transfer failed: %1$s</string>
+    <string name="dolby_backup_call">Restore is unavailable during a call</string>
 </resources>

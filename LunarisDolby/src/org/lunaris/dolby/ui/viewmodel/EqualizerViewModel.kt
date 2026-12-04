@@ -74,6 +74,14 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
         DolbyConstants.dlog(TAG, "ViewModel initialized")
         loadEqualizer()
         observeProfileChanges()
+        viewModelScope.launch {
+            org.lunaris.dolby.data.SettingsTransferState.revision.drop(1).collect {
+                commands.submit {
+                    repository.invalidateSettingsCaches()
+                    loadEqualizer()
+                }
+            }
+        }
     }
     
     private fun observeProfileChanges() {

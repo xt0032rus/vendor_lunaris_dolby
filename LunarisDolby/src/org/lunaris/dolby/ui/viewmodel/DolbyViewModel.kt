@@ -31,6 +31,9 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
     private val _savedDevices = MutableStateFlow<List<SavedDeviceProfile>>(emptyList())
     val savedDevices: StateFlow<List<SavedDeviceProfile>> = _savedDevices.asStateFlow()
 
+    private val backups = org.lunaris.dolby.data.SettingsBackupManager(application)
+    private val _transferStatus = MutableStateFlow("")
+    val transferStatus: StateFlow<String> = _transferStatus.asStateFlow()
     private val _headroom = MutableStateFlow(false)
     val headroom: StateFlow<Boolean> = _headroom.asStateFlow()
 
@@ -346,7 +349,31 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 repository.setHeadroomEnabled(enabled)
                 loadSettings()
-            } catch (e: Exception) { DolbyConstants.dlog(TAG, "Headroom update failed: ${e.message}") }
+            } catch (e: Exception) { _transferStatus.value = "${e.message}" }
+        }
+    }
+
+    fun transferSettings(uri: android.net.Uri, restore: Boolean) {
+        commands.submit {
+            val app = getApplication<Application>()
+            try {
+                val audio = app.getSystemService(android.media.AudioManager::class.java)
+                check(!restore || audio.mode == android.media.AudioManager.MODE_NORMAL) { app.getString(org.lunaris.dolby.R.string.dolby_backup_call) }
+                if (restore) {
+                    backups.restore(uri)
+                    repository.invalidateSettingsCaches()
+                    app.startService(android.content.Intent(app, DolbyEffectService::class.java)
+                        .setAction(DolbyEffectService.ACTION_RELOAD_SETTINGS))
+                    app.startService(android.content.Intent(app, org.lunaris.dolby.service.AppProfileMonitorService::class.java)
+                        .setAction(org.lunaris.dolby.service.AppProfileMonitorService.ACTION_RELOAD_SETTINGS))
+                    loadSettings()
+                    refreshSavedDevices()
+                } else backups.export(uri)
+                _transferStatus.value = app.getString(if (restore) org.lunaris.dolby.R.string.dolby_backup_restored
+                    else org.lunaris.dolby.R.string.dolby_backup_exported)
+            } catch (e: Exception) {
+                _transferStatus.value = app.getString(org.lunaris.dolby.R.string.dolby_backup_error, e.message ?: "Unknown error")
+            }
         }
     }
 

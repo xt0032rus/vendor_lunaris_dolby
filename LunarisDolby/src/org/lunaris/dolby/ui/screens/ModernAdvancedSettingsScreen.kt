@@ -113,6 +113,26 @@ private fun ModernAdvancedSettingsContent(
     modifier: Modifier = Modifier
 ) {
     val headroom by viewModel.headroom.collectAsState()
+    val transferStatus by viewModel.transferStatus.collectAsState()
+    var pendingRestore by remember { mutableStateOf<android.net.Uri?>(null) }
+    val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) {
+        uri -> if (uri != null) viewModel.transferSettings(uri, false)
+    }
+    val loadBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+        uri -> pendingRestore = uri
+    }
+    pendingRestore?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { pendingRestore = null },
+            title = { Text(stringResource(R.string.dolby_backup_title)) },
+            text = { Text(stringResource(R.string.dolby_backup_confirm)) },
+            confirmButton = { TextButton(onClick = {
+                viewModel.transferSettings(uri, true)
+                pendingRestore = null
+            }) { Text(stringResource(android.R.string.ok)) } },
+            dismissButton = { TextButton(onClick = { pendingRestore = null }) { Text(stringResource(android.R.string.cancel)) } }
+        )
+    }
     val advanced by viewModel.advanced.collectAsState()
     val diagnostics by viewModel.diagnostics.collectAsState()
     var showDevices by remember { mutableStateOf(false) }
@@ -158,6 +178,18 @@ private fun ModernAdvancedSettingsContent(
         item {
             OutlinedButton(onClick = { showDevices = true }) {
                 Text(stringResource(R.string.dolby_saved_devices))
+            }
+        }
+        item {
+            ModernSettingsCard(title = stringResource(R.string.dolby_backup_title), icon = Icons.Default.Save) {
+                Text(stringResource(R.string.dolby_backup_hint), style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = { saveBackup.launch("LunarisDolby-settings.json") }) {
+                    Text(stringResource(R.string.dolby_backup_export))
+                }
+                TextButton(onClick = { loadBackup.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) {
+                    Text(stringResource(R.string.dolby_backup_import))
+                }
+                if (transferStatus.isNotEmpty()) Text(transferStatus)
             }
         }
         if (state.settings.enabled) {

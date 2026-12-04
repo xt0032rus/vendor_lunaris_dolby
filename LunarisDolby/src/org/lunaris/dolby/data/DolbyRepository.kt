@@ -691,6 +691,11 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
         }
     }
 
+    fun invalidateSettingsCaches() {
+        advancedCapabilities.clear()
+        synchronized(presetCacheLock) { cachedPresets = null }
+    }
+
     fun headroomEnabled(): Boolean = defaultPrefs.getBoolean(DolbyConstants.PREF_EQ_HEADROOM, false)
 
     fun setHeadroomEnabled(enabled: Boolean) {

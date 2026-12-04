@@ -2,4 +2,13 @@
 <resources>
     <string name="dolby_headroom">Запас по уровню EQ</string>
     <string name="dolby_headroom_hint">Убирает положительное усиление графического EQ для снижения риска перегруза. Глубокие кривые сжимаются до доступного диапазона. Исходные настройки сохраняются. Другие эффекты могут повышать уровень.</string>
+    <string name="dolby_backup_title">Резервная копия настроек</string>
+    <string name="dolby_backup_export">Экспорт всех настроек</string>
+    <string name="dolby_backup_import">Восстановить настройки</string>
+    <string name="dolby_backup_hint">Включает пресеты, профили приложений и устройств, параметры обработки. Кэш загруженных AutoEQ не включён. Профили устройств могут содержать Bluetooth-адреса.</string>
+    <string name="dolby_backup_confirm">Заменить текущие настройки Dolby данными из этой копии? Текущие настройки и сохранённые профили будут заменены.</string>
+    <string name="dolby_backup_exported">Резервная копия сохранена</string>
+    <string name="dolby_backup_restored">Настройки восстановлены. Откройте другие страницы настроек заново, чтобы обновить их элементы управления.</string>
+    <string name="dolby_backup_error">Ошибка переноса настроек: %1$s</string>
+    <string name="dolby_backup_call">Восстановление недоступно во время звонка</string>
 </resources>

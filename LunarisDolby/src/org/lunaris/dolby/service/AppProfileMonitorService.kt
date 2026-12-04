@@ -54,7 +54,26 @@ class AppProfileMonitorService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (org.lunaris.dolby.data.SettingsTransferState.restoring) return START_STICKY
         when (intent?.action) {
+            ACTION_RELOAD_SETTINGS -> {
+                // Discard the old run without restoring its pre-import base profile.
+                isMonitoring = false
+                handler.removeCallbacks(checkForegroundAppRunnable)
+                synchronized(this) {
+                    pendingSwitchRunnable?.let { switchHandler.removeCallbacks(it) }
+                    pendingSwitchRunnable = null
+                }
+                hasOriginalProfile = false
+                originalProfile = -1
+                lastPackageName.set(null)
+                dolbyRepository.invalidateSettingsCaches()
+                if (getSharedPreferences("dolby_prefs", Context.MODE_PRIVATE)
+                        .getBoolean(PREF_MONITORING_ENABLED, false)) {
+                    captureOriginalProfile()
+                    startMonitoring()
+                } else stopSelf()
+            }
             ACTION_START_MONITORING -> {
                 captureOriginalProfile()
                 startMonitoring()
@@ -148,6 +167,7 @@ class AppProfileMonitorService : Service() {
     }
 
     private fun checkForegroundApp() {
+        if (org.lunaris.dolby.data.SettingsTransferState.restoring) return
         try {
             val prefs = getSharedPreferences("dolby_prefs", Context.MODE_PRIVATE)
             val headphoneOnlyMode = prefs.getBoolean("app_profile_headphone_only", false)
@@ -170,6 +190,7 @@ class AppProfileMonitorService : Service() {
                 pendingSwitchRunnable?.let { switchHandler.removeCallbacks(it) }
                 
                 pendingSwitchRunnable = Runnable {
+                    if (org.lunaris.dolby.data.SettingsTransferState.restoring) return@Runnable
                     synchronized(this) {
                         try {
                             if (headphoneOnlyMode && !isHeadphoneConnected()) {
@@ -281,6 +302,7 @@ class AppProfileMonitorService : Service() {
         private const val SWITCH_DELAY = 300L
 
         private const val PREF_MONITORING_ENABLED = "app_profile_monitoring_enabled"
+        const val ACTION_RELOAD_SETTINGS = "org.lunaris.dolby.RELOAD_MONITOR_SETTINGS"
         private const val PREF_ORIGINAL_PROFILE = "app_profile_original_profile"
 
         const val ACTION_START_MONITORING = "org.lunaris.dolby.START_MONITORING"

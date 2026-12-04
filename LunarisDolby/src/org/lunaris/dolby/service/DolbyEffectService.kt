@@ -36,11 +36,13 @@ class DolbyEffectService : Service() {
     private var hadActivePlayback = false
     private var profilePrefs: SharedPreferences? = null
     private val saveSnapshot = Runnable {
+        if (org.lunaris.dolby.data.SettingsTransferState.restoring) return@Runnable
         if (isDeviceStateMemoryEnabled) previousActiveDevice?.let {
             deviceStateManager.saveSnapshot(deviceStateManager.deviceKey(it), repository, deviceStateManager.deviceDisplayName(it))
         }
     }
     private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (org.lunaris.dolby.data.SettingsTransferState.restoring) return@OnSharedPreferenceChangeListener
         if (key == DolbyConstants.PREF_PROFILE) observeProfilePreferences()
         handler.removeCallbacks(saveSnapshot)
         if (isDeviceStateMemoryEnabled) handler.postDelayed(saveSnapshot, 600)
@@ -61,6 +63,7 @@ class DolbyEffectService : Service() {
         }
 
         override fun onAudioDevicesRemoved(removedDevices: Array<AudioDeviceInfo>) {
+            if (org.lunaris.dolby.data.SettingsTransferState.restoring) return
             Log.d(TAG, "Devices removed: ${removedDevices.map { it.debugString() }}")
             if (isDeviceStateMemoryEnabled) {
                 removedDevices.forEach { device ->
@@ -75,6 +78,7 @@ class DolbyEffectService : Service() {
 
     private val playbackCallback = object : AudioManager.AudioPlaybackCallback() {
         override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>?) {
+            if (org.lunaris.dolby.data.SettingsTransferState.restoring) return
             val isActive = configs?.any { it.isActive } == true
             val playbackStarted = isActive && !hadActivePlayback
             hadActivePlayback = isActive
@@ -112,6 +116,7 @@ class DolbyEffectService : Service() {
     }
 
     private fun handleDeviceChange() {
+        if (org.lunaris.dolby.data.SettingsTransferState.restoring) return
         handler.removeCallbacks(saveSnapshot)
         val newDevice = getCurrentOutputDevice()
         val oldDevice = previousActiveDevice
@@ -179,7 +184,17 @@ class DolbyEffectService : Service() {
         "name=$productName,type=$type,id=$id,address=$address,isSink=$isSink"
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        repository.applySavedState()
+        if (org.lunaris.dolby.data.SettingsTransferState.restoring) return START_STICKY
+        if (intent?.action == ACTION_RELOAD_SETTINGS) {
+            handler.removeCallbacks(saveSnapshot)
+            repository.invalidateSettingsCaches()
+            observeProfilePreferences()
+            previousActiveDevice = getCurrentOutputDevice()
+        }
+        if (audioManager.mode == AudioManager.MODE_NORMAL) {
+            try { repository.applySavedState() }
+            catch (e: Exception) { Log.e(TAG, "Could not apply saved Dolby settings", e) }
+        }
         return START_STICKY
     }
 
@@ -203,6 +218,7 @@ class DolbyEffectService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        const val ACTION_RELOAD_SETTINGS = "org.lunaris.dolby.RELOAD_SETTINGS"
         private const val TAG = "DolbyEffectService"
 
         private val ATTRIBUTES_MEDIA = AudioAttributes.Builder()

@@ -53,6 +53,7 @@ class DeviceStateManager(private val context: Context) {
     }
 
     fun saveSnapshot(deviceKey: String, repository: DolbyRepository, displayName: String? = null) {
+        if (SettingsTransferState.restoring) return
         val saved = getDevicePrefs(deviceKey)
         // Do not undo a user deletion or overwrite a queued reset during route teardown.
         if (saved.getBoolean(KEY_FORGOTTEN, false) || saved.getBoolean(KEY_RESET_PENDING, false)) return
