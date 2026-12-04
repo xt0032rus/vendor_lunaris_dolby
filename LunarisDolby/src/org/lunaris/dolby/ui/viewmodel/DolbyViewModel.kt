@@ -31,6 +31,9 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
     private val _savedDevices = MutableStateFlow<List<SavedDeviceProfile>>(emptyList())
     val savedDevices: StateFlow<List<SavedDeviceProfile>> = _savedDevices.asStateFlow()
 
+    private val _headroom = MutableStateFlow(false)
+    val headroom: StateFlow<Boolean> = _headroom.asStateFlow()
+
     private val repository = DolbyRepository(application)
 
     private val _uiState = MutableStateFlow<DolbyUiState>(DolbyUiState.Loading)
@@ -80,6 +83,7 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
         
         commands.submit("loadSettings") {
             try {
+                _headroom.value = repository.headroomEnabled()
                 val enabled = repository.getDolbyEnabled()
                 val profile = repository.getCurrentProfile()
                 val bandMode = repository.getBandMode()
@@ -334,6 +338,15 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 _diagnostics.value = "${setting.name}: ${e.javaClass.simpleName}: ${e.message}"
                 _advanced.value = _advanced.value - setting
             }
+        }
+    }
+
+    fun setHeadroom(enabled: Boolean) {
+        commands.submit {
+            try {
+                repository.setHeadroomEnabled(enabled)
+                loadSettings()
+            } catch (e: Exception) { DolbyConstants.dlog(TAG, "Headroom update failed: ${e.message}") }
         }
     }
 

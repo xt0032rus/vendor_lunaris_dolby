@@ -11,6 +11,7 @@ object DolbyConstants {
 
     const val TAG = "Dolby"
     
+    const val PREF_EQ_HEADROOM = "eq_headroom_enabled"
     const val PREF_ENABLE = "dolby_enable"
     const val PREF_PROFILE = "dolby_profile"
     const val PREF_PRESET = "dolby_preset"

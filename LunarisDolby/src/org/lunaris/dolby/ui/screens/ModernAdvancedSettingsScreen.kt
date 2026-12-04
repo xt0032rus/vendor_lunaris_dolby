@@ -112,6 +112,7 @@ private fun ModernAdvancedSettingsContent(
     bottomPadding: Dp,
     modifier: Modifier = Modifier
 ) {
+    val headroom by viewModel.headroom.collectAsState()
     val advanced by viewModel.advanced.collectAsState()
     val diagnostics by viewModel.diagnostics.collectAsState()
     var showDevices by remember { mutableStateOf(false) }
@@ -160,6 +161,16 @@ private fun ModernAdvancedSettingsContent(
             }
         }
         if (state.settings.enabled) {
+            item {
+                ModernSettingsCard(title = stringResource(R.string.dolby_headroom), icon = Icons.Default.Equalizer) {
+                    ModernSettingSwitch(
+                        title = stringResource(R.string.dolby_headroom),
+                        subtitle = stringResource(R.string.dolby_headroom_hint),
+                        checked = headroom, onCheckedChange = viewModel::setHeadroom,
+                        icon = Icons.Default.Equalizer
+                    )
+                }
+            }
             item {
                 ModernSettingsCard(
                     title = stringResource(R.string.dolby_category_settings),

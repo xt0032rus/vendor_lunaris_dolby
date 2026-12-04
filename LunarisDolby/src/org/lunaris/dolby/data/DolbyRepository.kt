@@ -181,6 +181,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
         appendLine("Android: ${android.os.Build.VERSION.RELEASE}, SDK ${android.os.Build.VERSION.SDK_INT}")
         appendLine("Build: ${android.os.Build.DISPLAY}")
         appendLine("Audio mode: ${audioManager.mode}")
+        appendLine("GEQ headroom enabled: ${headroomEnabled()}")
         appendLine("Requested enabled: ${defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, true)}")
         appendLine("Requested profile: ${defaultPrefs.getString(DolbyConstants.PREF_PROFILE, null)}")
         try {
@@ -300,7 +301,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
             if (savedPresetGains != null) {
                 val gains = savedPresetGains.split(",").mapNotNull { it.toIntOrNull() }.toIntArray()
                 if (gains.size == 20) {
-                    dolbyEffect.setDapParameter(DsParam.GEQ_BAND_GAINS, gains, profile)
+                    writeEqualizer(profile, gains)
                     DolbyConstants.dlog(TAG, "Restored preset for profile $profile")
                 }
             }
@@ -380,11 +381,11 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
 
             if (level <= 0) return
             checkEffect()
-            val currentGains = dolbyEffect.getDapParameter(DsParam.GEQ_BAND_GAINS, profile)
+            val currentGains = readRequestedGains(profile)
             val modifiedGains = currentGains.copyOf()
             applyBassCurve(modifiedGains, level, previousCurve, -1)
             applyBassCurve(modifiedGains, level, curve, 1)
-            dolbyEffect.setDapParameter(DsParam.GEQ_BAND_GAINS, modifiedGains, profile)
+            writeEqualizer(profile, modifiedGains)
             
             val gainsString = modifiedGains.joinToString(",")
             prefs.edit().putString(DolbyConstants.PREF_PRESET, gainsString).apply()
@@ -423,7 +424,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
             setBassEnhancerEnabled(profile, level > 0)
             
             checkEffect()
-            val currentGains = dolbyEffect.getDapParameter(DsParam.GEQ_BAND_GAINS, profile)
+            val currentGains = readRequestedGains(profile)
             val modifiedGains = currentGains.copyOf()
             
             val curve = prefs.getInt(DolbyConstants.PREF_BASS_CURVE, 0)
@@ -434,7 +435,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
             if (level > 0) {
                 applyBassCurve(modifiedGains, level, curve, 1)
             }
-            dolbyEffect.setDapParameter(DsParam.GEQ_BAND_GAINS, modifiedGains, profile)
+            writeEqualizer(profile, modifiedGains)
             
             val gainsString = modifiedGains.joinToString(",")
             prefs.edit().putString(DolbyConstants.PREF_PRESET, gainsString).apply()
@@ -483,7 +484,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
             setTrebleEnhancerEnabled(profile, level > 0)
 
             checkEffect()
-            val currentGains = dolbyEffect.getDapParameter(DsParam.GEQ_BAND_GAINS, profile)
+            val currentGains = readRequestedGains(profile)
             val modifiedGains = currentGains.copyOf()
 
             if (previousLevel > 0) {
@@ -504,7 +505,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
                 }
             }
 
-            dolbyEffect.setDapParameter(DsParam.GEQ_BAND_GAINS, modifiedGains, profile)
+            writeEqualizer(profile, modifiedGains)
             
             val gainsString = modifiedGains.joinToString(",")
             prefs.edit().putString(DolbyConstants.PREF_PRESET, gainsString).apply()
@@ -690,9 +691,34 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
         }
     }
 
+    fun headroomEnabled(): Boolean = defaultPrefs.getBoolean(DolbyConstants.PREF_EQ_HEADROOM, false)
+
+    fun setHeadroomEnabled(enabled: Boolean) {
+        check(audioManager.mode == AudioManager.MODE_NORMAL) { "Unavailable during communication" }
+        checkEffect()
+        val profile = getCurrentProfile()
+        val requested = readRequestedGains(profile)
+        writeEqualizer(profile, requested, enabled)
+        defaultPrefs.edit().putBoolean(DolbyConstants.PREF_EQ_HEADROOM, enabled).apply()
+    }
+
+    private fun readRequestedGains(profile: Int): IntArray {
+        val stored = getProfilePrefs(profile).getString(DolbyConstants.PREF_PRESET, null)
+            ?.split(",")?.mapNotNull { it.toIntOrNull() }?.toIntArray()
+        if (stored?.size == 20) return stored.copyOf()
+        return dolbyEffect.getDapParameter(DsParam.GEQ_BAND_GAINS, profile)
+    }
+
+    private fun writeEqualizer(profile: Int, requested: IntArray, protect: Boolean = headroomEnabled()) {
+        require(requested.size == 20) { "Expected 20 EQ bands" }
+        val output = if (protect) EqHeadroom.protect(requested) else requested
+        dolbyEffect.setDapParameter(DsParam.GEQ_BAND_GAINS, output, profile)
+        getProfilePrefs(profile).edit().putString(DolbyConstants.PREF_PRESET, requested.joinToString(",")).apply()
+    }
+
     fun getEqualizerGains(profile: Int, bandMode: BandMode): List<BandGain> {
         return try {
-            val gains = dolbyEffect.getDapParameter(DsParam.GEQ_BAND_GAINS, profile)
+            val gains = readRequestedGains(profile)
             deserializeGains(gains, bandMode)
         } catch (e: Exception) {
             DolbyConstants.dlog(TAG, "Error getting equalizer gains: ${e.message}")
@@ -711,7 +737,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
         try {
             checkEffect()
             val gains = serializeGains(bandGains, bandMode)
-            dolbyEffect.setDapParameter(DsParam.GEQ_BAND_GAINS, gains, profile)
+            writeEqualizer(profile, gains)
             val gainsString = gains.joinToString(",")
             getProfilePrefs(profile).edit().putString(DolbyConstants.PREF_PRESET, gainsString).apply()
         } catch (e: Exception) {
@@ -721,7 +747,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
 
     fun getPresetName(profile: Int): String {
         return try {
-            val gains = dolbyEffect.getDapParameter(DsParam.GEQ_BAND_GAINS, profile)
+            val gains = readRequestedGains(profile)
             
             val tenBandGains = gains.filterIndexed { index, _ -> index % 2 == 0 }
             val currentGainsString = tenBandGains.joinToString(",")
@@ -977,7 +1003,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
             setMidEnhancerEnabled(profile, level > 0)
 
             checkEffect()
-            val currentGains = dolbyEffect.getDapParameter(DsParam.GEQ_BAND_GAINS, profile)
+            val currentGains = readRequestedGains(profile)
             val modifiedGains = currentGains.copyOf()
 
             if (previousLevel > 0) {
@@ -998,7 +1024,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
                 }
             }
 
-            dolbyEffect.setDapParameter(DsParam.GEQ_BAND_GAINS, modifiedGains, profile)
+            writeEqualizer(profile, modifiedGains)
             
             val gainsString = modifiedGains.joinToString(",")
             prefs.edit().putString(DolbyConstants.PREF_PRESET, gainsString).apply()

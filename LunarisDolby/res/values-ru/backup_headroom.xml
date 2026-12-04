@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dolby_headroom">Запас по уровню EQ</string>
+    <string name="dolby_headroom_hint">Убирает положительное усиление графического EQ для снижения риска перегруза. Глубокие кривые сжимаются до доступного диапазона. Исходные настройки сохраняются. Другие эффекты могут повышать уровень.</string>
+</resources>

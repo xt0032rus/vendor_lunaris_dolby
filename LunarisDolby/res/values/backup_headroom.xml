@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dolby_headroom">EQ headroom</string>
+    <string name="dolby_headroom_hint">Removes positive graphic EQ boosts to reduce overload risk. Deep curves are compressed to fit the EQ range. Original settings are kept. Other effects can still raise the level.</string>
+</resources>
