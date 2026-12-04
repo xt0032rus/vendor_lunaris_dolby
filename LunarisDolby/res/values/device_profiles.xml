@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dolby_autoeq_offline_hint">The catalogue is available offline. New corrections need internet once; previously downloaded corrections remain available offline.</string>
+</resources>

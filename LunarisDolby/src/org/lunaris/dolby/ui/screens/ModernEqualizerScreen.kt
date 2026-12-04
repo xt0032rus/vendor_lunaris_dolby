@@ -1528,6 +1528,11 @@ private fun AutoEqSelectionDialog(
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth().heightIn(max = 500.dp)) {
+                Text(
+                    stringResource(R.string.dolby_autoeq_offline_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
 
                 Surface(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),

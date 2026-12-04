@@ -1,0 +1,8 @@
+AutoEQ catalogue snapshot
+Source: https://github.com/xiaomi17-pudding-dev/hardware_hellodolby/blob/e8e94c55a69c68a3219d7a5e0c9a7c2948d0c464/assets/autoeq_index.json.gz
+Upstream application: Copyright (C) 2026 marcmyworld; Apache-2.0.
+Catalogue/profile provider used by both applications: https://github.com/Pong-Development/DolbyProfiles
+Only the search index is bundled. Correction profiles are downloaded on demand.
+Upstream SHA256: d61b4819a3d680cd9893bf6ce20828f37043e0a5bcb1094e615b8d306c714767
+Transformation: duplicate profile IDs removed; gzip encoded deterministically.
+Bundled SHA256: b86761d06b3d33f601b5a3339da631e6feed3f88fe3f0497ffa6c6e64aafb24c

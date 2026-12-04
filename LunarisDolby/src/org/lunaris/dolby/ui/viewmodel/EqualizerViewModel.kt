@@ -50,13 +50,14 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
     private val _isSearchLoading = MutableStateFlow(false)
     val isSearchLoading = _isSearchLoading.asStateFlow()
 
-    private val _autoEqReady = MutableStateFlow(false)
+    private val _autoEqReady = MutableStateFlow(0)
+    private var autoEqInitJob: Job? = null
 
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     val filteredAutoEqList: StateFlow<List<IndexEntry>> =
         combine(_searchQuery.debounce(250L), _autoEqReady) { query, ready -> query to ready }
             .map { (query, ready) ->
-                if (ready && ::autoEqRepository.isInitialized) {
+                if (ready > 0 && ::autoEqRepository.isInitialized) {
                     try {
                         autoEqRepository.search(query)
                     } catch (e: Exception) {
@@ -132,20 +133,22 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun initAutoEq(ctx: Context) {
+        if (autoEqInitJob != null) return
         if (!::autoEqRepository.isInitialized) {
             autoEqRepository = AutoEqRepository(ctx.applicationContext)
         }
-        viewModelScope.launch(Dispatchers.IO) {
+        autoEqInitJob = viewModelScope.launch(Dispatchers.IO) {
             _isSearchLoading.value = true
             try {
                 autoEqRepository.initialize()
-                _autoEqReady.value = true
+                _autoEqReady.value += 1
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error initializing AutoEQ: ${e.message}")
                 ToastHelper.showToast(ctx, "Failed to load AutoEQ profiles")
             } finally {
                 _isSearchLoading.value = false
             }
+            if (autoEqRepository.refreshIndex()) _autoEqReady.value += 1
         }
     }
 
