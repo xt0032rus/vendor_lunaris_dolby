@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="dolby_saved_devices">Saved audio devices</string>
+    <string name="dolby_device_manager_hint">Profiles are saved when device setting memory is enabled. Reset affects the selected device on its next connection.</string>
+    <string name="dolby_no_saved_devices">No saved devices yet. Connect a device and enable device setting memory.</string>
+    <string name="dolby_saved_profile">Profile: %1$s</string>
+    <string name="dolby_saved_on">Dolby: on</string>
+    <string name="dolby_saved_off">Dolby: off</string>
+    <string name="dolby_saved_eq">EQ: %1$d bands, %2$.1f to %3$.1f dB</string>
+    <string name="dolby_device_reset_pending">Reset queued for next connection</string>
+    <string name="dolby_device_reset">Reset</string>
+    <string name="dolby_device_forget">Forget</string>
+    <string name="dolby_device_refresh">Refresh</string>
+    <string name="dolby_device_forget_hint">Delete this saved profile? Current playback stays unchanged. Device setting memory can save a new profile after you reconnect.</string>
+    <string name="dolby_device_reset_hint">Restore this device to the native defaults of its saved Dolby profile on the next connection? Other saved device profiles will be kept.</string>
     <string name="dolby_autoeq_offline_hint">The catalogue is available offline. New corrections need internet once; previously downloaded corrections remain available offline.</string>
 </resources>

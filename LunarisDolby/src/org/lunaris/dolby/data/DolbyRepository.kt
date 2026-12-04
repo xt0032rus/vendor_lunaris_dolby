@@ -847,16 +847,18 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
         }
     }
 
-    fun resetProfile(profile: Int) {
-        if (isReleased) return
+    fun resetProfile(profile: Int): Boolean {
+        if (isReleased) return false
         
-        try {
+        return try {
             checkEffect()
             dolbyEffect.resetProfileSpecificSettings(profile)
             advancedCapabilities.remove(profile)
             context.deleteSharedPreferences("profile_$profile")
+            true
         } catch (e: Exception) {
             DolbyConstants.dlog(TAG, "Error resetting profile: ${e.message}")
+            false
         }
     }
 

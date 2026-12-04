@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="dolby_saved_devices">Сохранённые аудиоустройства</string>
+    <string name="dolby_device_manager_hint">Профили сохраняются при включённой памяти настроек устройств. Сброс применяется к выбранному устройству при следующем подключении.</string>
+    <string name="dolby_no_saved_devices">Сохранённых устройств пока нет. Подключите устройство и включите память настроек устройств.</string>
+    <string name="dolby_saved_profile">Профиль: %1$s</string>
+    <string name="dolby_saved_on">Dolby: включён</string>
+    <string name="dolby_saved_off">Dolby: выключен</string>
+    <string name="dolby_saved_eq">Эквалайзер: %1$d полос, от %2$.1f до %3$.1f дБ</string>
+    <string name="dolby_device_reset_pending">Сброс ожидает следующего подключения</string>
+    <string name="dolby_device_reset">Сбросить</string>
+    <string name="dolby_device_forget">Удалить</string>
+    <string name="dolby_device_refresh">Обновить</string>
+    <string name="dolby_device_forget_hint">Удалить этот сохранённый профиль? Текущее воспроизведение не изменится. После повторного подключения память настроек сможет сохранить новый профиль.</string>
+    <string name="dolby_device_reset_hint">Вернуть штатные настройки сохранённого профиля Dolby для этого устройства при следующем подключении? Профили других устройств сохранятся.</string>
     <string name="dolby_autoeq_offline_hint">Каталог доступен без сети. Новые коррекции требуют интернета при первой загрузке; ранее загруженные работают без сети.</string>
 </resources>

@@ -114,6 +114,8 @@ private fun ModernAdvancedSettingsContent(
 ) {
     val advanced by viewModel.advanced.collectAsState()
     val diagnostics by viewModel.diagnostics.collectAsState()
+    var showDevices by remember { mutableStateOf(false) }
+    if (showDevices) DeviceProfileManager(viewModel) { showDevices = false }
     var showDiagnostics by remember { mutableStateOf(false) }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) {
         uri -> if (uri != null) viewModel.exportDiagnostics(uri)
@@ -150,6 +152,11 @@ private fun ModernAdvancedSettingsContent(
         item {
             OutlinedButton(onClick = { viewModel.refreshDiagnostics(); showDiagnostics = true }) {
                 Text(stringResource(R.string.dolby_diagnostics))
+            }
+        }
+        item {
+            OutlinedButton(onClick = { showDevices = true }) {
+                Text(stringResource(R.string.dolby_saved_devices))
             }
         }
         if (state.settings.enabled) {

@@ -37,7 +37,7 @@ class DolbyEffectService : Service() {
     private var profilePrefs: SharedPreferences? = null
     private val saveSnapshot = Runnable {
         if (isDeviceStateMemoryEnabled) previousActiveDevice?.let {
-            deviceStateManager.saveSnapshot(deviceStateManager.deviceKey(it), repository)
+            deviceStateManager.saveSnapshot(deviceStateManager.deviceKey(it), repository, deviceStateManager.deviceDisplayName(it))
         }
     }
     private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -66,7 +66,7 @@ class DolbyEffectService : Service() {
                 removedDevices.forEach { device ->
                     val key = deviceStateManager.deviceKey(device)
                     Log.d(TAG, "Snapshotting state for removed device: $key")
-                    deviceStateManager.saveSnapshot(key, repository)
+                    deviceStateManager.saveSnapshot(key, repository, deviceStateManager.deviceDisplayName(device))
                 }
             }
             handleDeviceChange()
@@ -120,7 +120,7 @@ class DolbyEffectService : Service() {
             if (isDeviceStateMemoryEnabled) {
                 val oldKey = deviceStateManager.deviceKey(oldDevice)
                 Log.d(TAG, "Saving snapshot for previous device: $oldKey")
-                deviceStateManager.saveSnapshot(oldKey, repository)
+                deviceStateManager.saveSnapshot(oldKey, repository, deviceStateManager.deviceDisplayName(oldDevice))
             }
         }
 
@@ -190,7 +190,7 @@ class DolbyEffectService : Service() {
         if (isDeviceStateMemoryEnabled) {
             previousActiveDevice?.let { device ->
                 val key = deviceStateManager.deviceKey(device)
-                deviceStateManager.saveSnapshot(key, repository)
+                deviceStateManager.saveSnapshot(key, repository, deviceStateManager.deviceDisplayName(device))
             }
         }
         audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)

@@ -27,6 +27,10 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
     private val _diagnostics = MutableStateFlow("")
     val diagnostics: StateFlow<String> = _diagnostics.asStateFlow()
 
+    private val deviceProfiles = org.lunaris.dolby.data.DeviceStateManager(application)
+    private val _savedDevices = MutableStateFlow<List<SavedDeviceProfile>>(emptyList())
+    val savedDevices: StateFlow<List<SavedDeviceProfile>> = _savedDevices.asStateFlow()
+
     private val repository = DolbyRepository(application)
 
     private val _uiState = MutableStateFlow<DolbyUiState>(DolbyUiState.Loading)
@@ -330,6 +334,24 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 _diagnostics.value = "${setting.name}: ${e.javaClass.simpleName}: ${e.message}"
                 _advanced.value = _advanced.value - setting
             }
+        }
+    }
+
+    fun refreshSavedDevices() {
+        commands.submit("saved-devices") { _savedDevices.value = deviceProfiles.savedProfiles() }
+    }
+
+    fun forgetDeviceProfile(key: String) {
+        commands.submit {
+            deviceProfiles.forgetSnapshot(key)
+            refreshSavedDevices()
+        }
+    }
+
+    fun resetDeviceProfile(key: String) {
+        commands.submit {
+            deviceProfiles.resetOnNextConnection(key)
+            refreshSavedDevices()
         }
     }
 

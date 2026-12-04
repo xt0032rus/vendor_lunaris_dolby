@@ -12,6 +12,7 @@ import android.media.AudioDeviceInfo
 import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.domain.models.BandGain
 import org.lunaris.dolby.domain.models.BandMode
+import org.lunaris.dolby.domain.models.SavedDeviceProfile
 
 class DeviceStateManager(private val context: Context) {
 
@@ -51,12 +52,16 @@ class DeviceStateManager(private val context: Context) {
         }
     }
 
-    fun saveSnapshot(deviceKey: String, repository: DolbyRepository) {
+    fun saveSnapshot(deviceKey: String, repository: DolbyRepository, displayName: String? = null) {
+        val saved = getDevicePrefs(deviceKey)
+        // Do not undo a user deletion or overwrite a queued reset during route teardown.
+        if (saved.getBoolean(KEY_FORGOTTEN, false) || saved.getBoolean(KEY_RESET_PENDING, false)) return
         val profile = repository.getCurrentProfile()
         val prefs = getDevicePrefs(deviceKey)
         val editor = prefs.edit()
 
         editor.putInt(KEY_VERSION, SNAPSHOT_VERSION)
+        displayName?.takeIf { it.isNotBlank() }?.let { editor.putString(KEY_NAME, it) }
 
         editor.putBoolean(KEY_DOLBY_ENABLED, repository.getDolbyEnabled())
         editor.putInt(KEY_PROFILE, profile)
@@ -101,6 +106,10 @@ class DeviceStateManager(private val context: Context) {
     fun restoreSnapshot(deviceKey: String, repository: DolbyRepository): Boolean {
         val prefs = getDevicePrefs(deviceKey)
 
+        if (prefs.getBoolean(KEY_FORGOTTEN, false)) {
+            prefs.edit().clear().apply()
+            return false
+        }
         if (!prefs.contains(KEY_VERSION)) {
             DolbyConstants.dlog(TAG, "No snapshot for device=$deviceKey")
             return false
@@ -112,6 +121,18 @@ class DeviceStateManager(private val context: Context) {
                 "Snapshot version mismatch for $deviceKey: stored=$storedVersion current=$SNAPSHOT_VERSION — discarding")
             clearSnapshot(deviceKey)
             return false
+        }
+
+        if (prefs.getBoolean(KEY_RESET_PENDING, false)) {
+            val audio = context.getSystemService(android.media.AudioManager::class.java)
+            if (audio.mode != android.media.AudioManager.MODE_NORMAL) return false
+            val profile = prefs.getInt(KEY_PROFILE, 0)
+            repository.setCurrentProfile(profile)
+            if (!repository.resetProfile(profile)) return false
+            val name = prefs.getString(KEY_NAME, null)
+            prefs.edit().clear().apply()
+            saveSnapshot(deviceKey, repository, name)
+            return true
         }
 
         return try {
@@ -196,12 +217,35 @@ class DeviceStateManager(private val context: Context) {
         DolbyConstants.dlog(TAG, "Snapshot cleared for device=$deviceKey")
     }
 
+    fun savedProfiles(): List<SavedDeviceProfile> = getAllDeviceKeys().mapNotNull { key ->
+        try {
+            val prefs = getDevicePrefs(key)
+            if (!hasSnapshot(key)) return@mapNotNull null
+            SavedDeviceProfile(
+                key = key,
+                name = prefs.getString(KEY_NAME, null) ?: key,
+                profile = prefs.getInt(KEY_PROFILE, 0),
+                enabled = prefs.getBoolean(KEY_DOLBY_ENABLED, true),
+                gains = prefs.getString(KEY_EQ_GAINS, "").orEmpty().split(",").mapNotNull { it.toIntOrNull() },
+                resetPending = prefs.getBoolean(KEY_RESET_PENDING, false)
+            )
+        } catch (e: Exception) { null }
+    }.sortedBy { it.name.lowercase() }
+
+    fun forgetSnapshot(key: String) {
+        getDevicePrefs(key).edit().clear().putBoolean(KEY_FORGOTTEN, true).apply()
+    }
+
+    fun resetOnNextConnection(key: String) {
+        if (hasSnapshot(key)) getDevicePrefs(key).edit().putBoolean(KEY_RESET_PENDING, true).apply()
+    }
+
     fun getAllDeviceKeys(): List<String> {
         val dir = context.filesDir.parentFile?.let {
             java.io.File(it, "shared_prefs")
         } ?: return emptyList()
         return dir.listFiles()
-            ?.filter { it.name.startsWith("device_state_") }
+            ?.filter { it.name.startsWith("device_state_") && it.name.endsWith(".xml") }
             ?.map { it.name.removePrefix("device_state_").removeSuffix(".xml") }
             ?: emptyList()
     }
@@ -214,6 +258,9 @@ class DeviceStateManager(private val context: Context) {
 
         const val SNAPSHOT_VERSION = 1
 
+        private const val KEY_NAME = "display_name"
+        private const val KEY_RESET_PENDING = "reset_pending"
+        private const val KEY_FORGOTTEN = "forgotten"
         private const val KEY_VERSION = "snapshot_version"
         private const val KEY_DOLBY_ENABLED = "enabled"
         private const val KEY_PROFILE = "profile"
