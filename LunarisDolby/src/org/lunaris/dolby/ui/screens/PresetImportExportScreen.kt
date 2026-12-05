@@ -61,10 +61,10 @@ fun PresetImportExportScreen(
                     isLoading = true
                     exportManager.exportPresetToFile(preset, uri).fold(
                         onSuccess = {
-                            ToastHelper.showToast(context, "Preset exported successfully!")
+                            ToastHelper.showToast(context, context.getString(R.string.dolby_preset_exported))
                         },
                         onFailure = { e ->
-                            ToastHelper.showToast(context, "Export failed: ${e.message}")
+                            ToastHelper.showToast(context, context.getString(R.string.dolby_export_error))
                         }
                     )
                     isLoading = false
@@ -88,13 +88,13 @@ fun PresetImportExportScreen(
                         } else {
                             ToastHelper.showToast(
                                 context, 
-                                "Preset '${preset.name}' imported! (${preset.bandMode.displayName})"
+                                context.getString(R.string.dolby_preset_imported, preset.name, preset.bandMode.bandCount)
                             )
                             viewModel.loadEqualizer()
                         }
                     },
                     onFailure = { e ->
-                        ToastHelper.showToast(context, "Import failed: ${e.message}")
+                        ToastHelper.showToast(context, context.getString(R.string.dolby_import_error))
                     }
                 )
                 isLoading = false
@@ -113,10 +113,10 @@ fun PresetImportExportScreen(
                 
                 exportManager.exportMultiplePresets(presets, uri).fold(
                     onSuccess = {
-                        ToastHelper.showToast(context, "${presets.size} presets exported!")
+                        ToastHelper.showToast(context, context.getString(R.string.dolby_presets_exported, presets.size))
                     },
                     onFailure = { e ->
-                        ToastHelper.showToast(context, "Batch export failed: ${e.message}")
+                        ToastHelper.showToast(context, context.getString(R.string.dolby_batch_export_error))
                     }
                 )
                 isLoading = false
@@ -141,12 +141,12 @@ fun PresetImportExportScreen(
                         }
                         ToastHelper.showToast(
                             context, 
-                            "Imported $successCount of ${presets.size} presets"
+                            context.getString(R.string.dolby_presets_imported, successCount, presets.size)
                         )
                         viewModel.loadEqualizer()
                     },
                     onFailure = { e ->
-                        ToastHelper.showToast(context, "Batch import failed: ${e.message}")
+                        ToastHelper.showToast(context, context.getString(R.string.dolby_batch_import_error))
                     }
                 )
                 isLoading = false
@@ -168,7 +168,7 @@ fun PresetImportExportScreen(
                     IconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack, 
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.dolby_back),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -177,7 +177,7 @@ fun PresetImportExportScreen(
                     IconButton(onClick = { showBatchExport = true }) {
                         Icon(
                             Icons.Default.FileDownload, 
-                            contentDescription = "Batch export",
+                            contentDescription = stringResource(R.string.dolby_batch_export),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -280,7 +280,7 @@ fun PresetImportExportScreen(
                                                         } else {
                                                             ToastHelper.showToast(
                                                                 context, 
-                                                                "Preset imported from clipboard! (${preset.bandMode.displayName})"
+                                                                context.getString(R.string.dolby_clipboard_imported, preset.bandMode.bandCount)
                                                             )
                                                             viewModel.loadEqualizer()
                                                         }
@@ -288,7 +288,7 @@ fun PresetImportExportScreen(
                                                     onFailure = { e ->
                                                         ToastHelper.showToast(
                                                             context, 
-                                                            "Clipboard import failed: ${e.message}"
+                                                            context.getString(R.string.dolby_clipboard_import_error)
                                                         )
                                                     }
                                                 )
@@ -334,13 +334,13 @@ fun PresetImportExportScreen(
                                             onSuccess = {
                                                 ToastHelper.showToast(
                                                     context, 
-                                                    "Preset copied to clipboard!"
+                                                    context.getString(R.string.dolby_preset_copied)
                                                 )
                                             },
                                             onFailure = { e ->
                                                 ToastHelper.showToast(
                                                     context, 
-                                                    "Copy failed: ${e.message}"
+                                                    context.getString(R.string.dolby_copy_error)
                                                 )
                                             }
                                         )
@@ -357,7 +357,7 @@ fun PresetImportExportScreen(
                                             onFailure = { e ->
                                                 ToastHelper.showToast(
                                                     context, 
-                                                    "Share failed: ${e.message}"
+                                                    context.getString(R.string.dolby_share_error)
                                                 )
                                             }
                                         )
@@ -482,13 +482,13 @@ fun PresetImportExportScreen(
     
     if (showDeleteDialog && presetToDelete != null) {
         ModernConfirmDialog(
-            title = "Delete Preset",
-            message = "Are you sure you want to delete '${presetToDelete!!.name}'? This will remove it from your preset list and cannot be undone.",
+            title = stringResource(R.string.dolby_delete_preset),
+            message = stringResource(R.string.dolby_delete_preset_message, presetToDelete!!.name),
             icon = Icons.Default.Delete,
             onConfirm = {
                 scope.launch {
                     viewModel.deletePreset(presetToDelete!!)
-                    ToastHelper.showToast(context, "Preset '${presetToDelete!!.name}' deleted")
+                    ToastHelper.showToast(context, context.getString(R.string.dolby_preset_deleted, presetToDelete!!.name))
                     viewModel.loadEqualizer()
                     showDeleteDialog = false
                     presetToDelete = null
@@ -530,7 +530,7 @@ private fun PresetExportCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        "${preset.bandMode.displayName} • ${preset.bandGains.size} bands",
+                        stringResource(R.string.dolby_band_count, preset.bandGains.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -539,28 +539,28 @@ private fun PresetExportCard(
                     IconButton(onClick = onExportFile) {
                         Icon(
                             Icons.Default.FileDownload, 
-                            contentDescription = "Export to file",
+                            contentDescription = stringResource(R.string.dolby_export_file),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
                     IconButton(onClick = onCopyClipboard) {
                         Icon(
                             Icons.Default.ContentCopy, 
-                            contentDescription = "Copy to clipboard",
+                            contentDescription = stringResource(R.string.dolby_copy_clipboard),
                             tint = MaterialTheme.colorScheme.secondary
                         )
                     }
                     IconButton(onClick = onShare) {
                         Icon(
                             Icons.Default.Share, 
-                            contentDescription = "Share",
+                            contentDescription = stringResource(R.string.dolby_share),
                             tint = MaterialTheme.colorScheme.tertiary
                         )
                     }
                     IconButton(onClick = onDelete) {
                         Icon(
                             Icons.Default.Delete, 
-                            contentDescription = "Delete",
+                            contentDescription = stringResource(R.string.dolby_delete),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }

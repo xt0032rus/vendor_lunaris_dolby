@@ -5,6 +5,8 @@
 
 package org.lunaris.dolby.ui.viewmodel
 
+import org.lunaris.dolby.R
+
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -125,7 +127,7 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: Exception) {
                 if (!isCleared) {
                     DolbyConstants.dlog(TAG, "Error loading settings: ${e.message}")
-                    _uiState.value = DolbyUiState.Error(e.message ?: "Unknown error")
+                    _uiState.value = DolbyUiState.Error(getApplication<Application>().getString(R.string.dolby_unknown_error))
                 }
             }
         }
@@ -176,11 +178,11 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 repository.setBassLevel(profile, level)
                 loadSettings()
             } catch (e: IllegalArgumentException) {
-                DolbyConstants.dlog(TAG, "Invalid bass level: ${e.message}")
-                _uiState.value = DolbyUiState.Error("Invalid bass level: ${e.message}")
+                DolbyConstants.dlog(TAG, getApplication<Application>().getString(R.string.dolby_bass_error))
+                _uiState.value = DolbyUiState.Error(getApplication<Application>().getString(R.string.dolby_bass_error))
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error setting bass level: ${e.message}")
-                _uiState.value = DolbyUiState.Error("Failed to set bass level")
+                _uiState.value = DolbyUiState.Error(getApplication<Application>().getString(R.string.dolby_bass_error))
             }
         }
     }
@@ -204,11 +206,11 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 repository.setMidLevel(profile, level)
                 loadSettings()
             } catch (e: IllegalArgumentException) {
-                DolbyConstants.dlog(TAG, "Invalid mid level: ${e.message}")
-                _uiState.value = DolbyUiState.Error("Invalid mid level: ${e.message}")
+                DolbyConstants.dlog(TAG, getApplication<Application>().getString(R.string.dolby_mid_error))
+                _uiState.value = DolbyUiState.Error(getApplication<Application>().getString(R.string.dolby_mid_error))
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error setting mid level: ${e.message}")
-                _uiState.value = DolbyUiState.Error("Failed to set mid level")
+                _uiState.value = DolbyUiState.Error(getApplication<Application>().getString(R.string.dolby_mid_error))
             }
         }
     }
@@ -220,11 +222,11 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 repository.setTrebleLevel(profile, level)
                 loadSettings()
             } catch (e: IllegalArgumentException) {
-                DolbyConstants.dlog(TAG, "Invalid treble level: ${e.message}")
-                _uiState.value = DolbyUiState.Error("Invalid treble level: ${e.message}")
+                DolbyConstants.dlog(TAG, getApplication<Application>().getString(R.string.dolby_treble_error))
+                _uiState.value = DolbyUiState.Error(getApplication<Application>().getString(R.string.dolby_treble_error))
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error setting treble level: ${e.message}")
-                _uiState.value = DolbyUiState.Error("Failed to set treble level")
+                _uiState.value = DolbyUiState.Error(getApplication<Application>().getString(R.string.dolby_treble_error))
             }
         }
     }
@@ -372,7 +374,12 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 _transferStatus.value = app.getString(if (restore) org.lunaris.dolby.R.string.dolby_backup_restored
                     else org.lunaris.dolby.R.string.dolby_backup_exported)
             } catch (e: Exception) {
-                _transferStatus.value = app.getString(org.lunaris.dolby.R.string.dolby_backup_error, e.message ?: "Unknown error")
+                val detail = if (e.message == app.getString(R.string.dolby_backup_call)) {
+                    app.getString(R.string.dolby_backup_call)
+                } else {
+                    app.getString(R.string.dolby_backup_invalid)
+                }
+                _transferStatus.value = app.getString(R.string.dolby_backup_error, detail)
             }
         }
     }
@@ -408,7 +415,7 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                     ?: error("Cannot open diagnostic document")
                 _diagnostics.value = report
             } catch (e: Exception) {
-                _diagnostics.value = "Export failed: ${e.message}"
+                _diagnostics.value = getApplication<Application>().getString(R.string.dolby_export_error)
             }
         }
     }

@@ -176,29 +176,29 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
 
     fun diagnosticReport(): String = buildString {
-        appendLine("LunarisDolby diagnostics")
-        appendLine("Time: ${java.time.Instant.now()}")
+        appendLine(context.getString(R.string.dolby_diag_title))
+        appendLine(context.getString(R.string.dolby_diag_time, java.time.Instant.now().toString()))
         appendLine("Android: ${android.os.Build.VERSION.RELEASE}, SDK ${android.os.Build.VERSION.SDK_INT}")
-        appendLine("Build: ${android.os.Build.DISPLAY}")
-        appendLine("Audio mode: ${audioManager.mode}")
-        appendLine("GEQ headroom enabled: ${headroomEnabled()}")
-        appendLine("Requested enabled: ${defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, true)}")
-        appendLine("Requested profile: ${defaultPrefs.getString(DolbyConstants.PREF_PROFILE, null)}")
+        appendLine(context.getString(R.string.dolby_diag_build, android.os.Build.DISPLAY))
+        appendLine(context.getString(R.string.dolby_diag_mode, audioManager.mode))
+        appendLine(context.getString(R.string.dolby_diag_headroom, headroomEnabled()))
+        appendLine(context.getString(R.string.dolby_diag_enabled, defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, true)))
+        appendLine(context.getString(R.string.dolby_diag_profile, defaultPrefs.getString(DolbyConstants.PREF_PROFILE, null)))
         try {
-            appendLine("Effect: ${dolbyEffect.descriptor.name}")
-            appendLine("Control: ${dolbyEffect.hasControl()}, enabled: ${dolbyEffect.enabled}")
-            appendLine("DSP enabled: ${dolbyEffect.dsOn}, profile: ${dolbyEffect.profile}")
+            appendLine(context.getString(R.string.dolby_diag_effect, dolbyEffect.descriptor.name))
+            appendLine(context.getString(R.string.dolby_diag_control, dolbyEffect.hasControl(), dolbyEffect.enabled))
+            appendLine(context.getString(R.string.dolby_diag_dsp, dolbyEffect.dsOn, dolbyEffect.profile))
             val supported = getAdvancedSettings(dolbyEffect.profile)
-            appendLine("Readable advanced parameters: ${supported.map { it.key.name to it.value }}")
+            appendLine(context.getString(R.string.dolby_diag_params, supported.map { it.key.name to it.value }.toString()))
         } catch (e: Exception) {
-            appendLine("Effect error: ${e.javaClass.simpleName}: ${e.message}")
+            appendLine(context.getString(R.string.dolby_diag_effect_error, e.javaClass.simpleName, e.message))
         }
         try {
-            appendLine("Media route types: ${audioManager.getDevicesForAttributes(ATTRIBUTES_MEDIA).map { it.type }}")
-        } catch (e: Exception) { appendLine("Route unavailable: ${e.message}") }
-        appendLine("Last optional parameter write error: ${lastAdvancedError ?: "none"}")
-        appendLine("Read-only snapshot. Readable parameters do not prove audible DSP processing.")
-        appendLine("Recent application log:")
+            appendLine(context.getString(R.string.dolby_diag_routes, audioManager.getDevicesForAttributes(ATTRIBUTES_MEDIA).map { it.type }.toString()))
+        } catch (e: Exception) { appendLine(context.getString(R.string.dolby_diag_route_error, e.message)) }
+        appendLine(context.getString(R.string.dolby_diag_write_error, lastAdvancedError ?: context.getString(R.string.dolby_diag_none)))
+        appendLine(context.getString(R.string.dolby_diag_readonly))
+        appendLine(context.getString(R.string.dolby_diag_log))
         var logFile: java.io.File? = null
         var process: Process? = null
         try {
@@ -209,10 +209,10 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
             if (process.waitFor(3, java.util.concurrent.TimeUnit.SECONDS)) {
                 appendLine(output.readText().takeLast(24000))
             } else {
-                appendLine("Application log collection timed out")
+                appendLine(context.getString(R.string.dolby_diag_timeout))
             }
         } catch (e: Exception) {
-            appendLine("Application log unavailable: ${e.message}")
+            appendLine(context.getString(R.string.dolby_diag_log_error, e.message))
         } finally {
             process?.destroyForcibly()
             logFile?.delete()

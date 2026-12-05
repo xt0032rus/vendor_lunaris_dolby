@@ -5,6 +5,8 @@
 
 package org.lunaris.dolby.data
 
+import org.lunaris.dolby.R
+
 import android.content.Context
 import android.content.SharedPreferences
 import android.media.AudioDeviceInfo
@@ -38,17 +40,17 @@ class DeviceStateManager(private val context: Context) {
     fun deviceDisplayName(device: AudioDeviceInfo): String {
         val productName = device.productName?.toString()?.takeIf { it.isNotBlank() }
         return when (device.type) {
-            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "Phone Speaker"
+            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> context.getString(R.string.dolby_device_speaker)
             AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-            AudioDeviceInfo.TYPE_WIRED_HEADSET -> productName ?: "Wired Headphones"
+            AudioDeviceInfo.TYPE_WIRED_HEADSET -> productName ?: context.getString(R.string.dolby_device_wired)
             AudioDeviceInfo.TYPE_USB_HEADSET,
-            AudioDeviceInfo.TYPE_USB_DEVICE -> productName ?: "USB Audio"
+            AudioDeviceInfo.TYPE_USB_DEVICE -> productName ?: context.getString(R.string.dolby_device_usb)
             AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
             AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
             AudioDeviceInfo.TYPE_BLE_HEADSET,
             AudioDeviceInfo.TYPE_BLE_SPEAKER,
-            AudioDeviceInfo.TYPE_BLE_BROADCAST -> productName ?: "Bluetooth Device"
-            else -> productName ?: "Audio Device"
+            AudioDeviceInfo.TYPE_BLE_BROADCAST -> productName ?: context.getString(R.string.dolby_device_bluetooth)
+            else -> productName ?: context.getString(R.string.dolby_device_audio)
         }
     }
 

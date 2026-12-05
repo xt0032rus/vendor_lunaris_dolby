@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dolby_profile_dynamic">Динамический</string>
+    <string name="dolby_profile_video">Кино/Видео</string>
+    <string name="dolby_profile_music">Музыка</string>
+    <string name="dolby_profile_game1">Игры 1</string>
+    <string name="dolby_profile_game2">Игры 2</string>
+    <string name="dolby_profile_voice">Речь</string>
+</resources>

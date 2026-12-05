@@ -7,6 +7,10 @@
 
 package org.lunaris.dolby.ui.components
 
+import org.lunaris.dolby.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -323,7 +327,7 @@ fun InteractiveFrequencyResponseCurve(
                 shadowElevation = 4.dp
             ) {
                 Text(
-                    text = "${if (gainDb >= 0) "+" else ""}%.1f dB".format(gainDb),
+                    text = stringResource(if (gainDb >= 0) R.string.dolby_gain_positive else R.string.dolby_gain, gainDb + 0f),
                     style = MaterialTheme.typography.labelLargeEmphasized,
                     color = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)

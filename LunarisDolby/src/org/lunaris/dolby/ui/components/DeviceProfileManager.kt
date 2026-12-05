@@ -31,7 +31,14 @@ fun DeviceProfileManager(viewModel: DolbyViewModel, onDismiss: () -> Unit) {
                 items(devices, key = { it.key }) { device ->
                     Surface(tonalElevation = 2.dp, shape = MaterialTheme.shapes.medium) {
                         Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                            Text(device.name, style = MaterialTheme.typography.titleMedium)
+                            Text(when (device.name) {
+                                "Phone Speaker" -> stringResource(R.string.dolby_device_speaker)
+                                "Wired Headphones" -> stringResource(R.string.dolby_device_wired)
+                                "USB Audio" -> stringResource(R.string.dolby_device_usb)
+                                "Bluetooth Device" -> stringResource(R.string.dolby_device_bluetooth)
+                                "Audio Device" -> stringResource(R.string.dolby_device_audio)
+                                else -> device.name
+                            }, style = MaterialTheme.typography.titleMedium)
                             val profile = names.getOrNull(ids.indexOf(device.profile.toString())) ?: device.profile.toString()
                             Text(stringResource(R.string.dolby_saved_profile, profile))
                             Text(stringResource(if (device.enabled) R.string.dolby_saved_on else R.string.dolby_saved_off))
@@ -61,7 +68,14 @@ fun DeviceProfileManager(viewModel: DolbyViewModel, onDismiss: () -> Unit) {
     confirmation?.let { (device, forget) ->
         AlertDialog(
             onDismissRequest = { confirmation = null },
-            title = { Text(device.name) },
+            title = { Text(when (device.name) {
+                                "Phone Speaker" -> stringResource(R.string.dolby_device_speaker)
+                                "Wired Headphones" -> stringResource(R.string.dolby_device_wired)
+                                "USB Audio" -> stringResource(R.string.dolby_device_usb)
+                                "Bluetooth Device" -> stringResource(R.string.dolby_device_bluetooth)
+                                "Audio Device" -> stringResource(R.string.dolby_device_audio)
+                                else -> device.name
+                            }) },
             text = { Text(stringResource(if (forget) R.string.dolby_device_forget_hint else R.string.dolby_device_reset_hint)) },
             confirmButton = {
                 TextButton(onClick = {

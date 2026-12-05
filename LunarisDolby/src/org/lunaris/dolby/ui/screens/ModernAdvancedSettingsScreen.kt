@@ -313,7 +313,7 @@ private fun ModernAdvancedSettingsContent(
             
             item {
                 ModernSettingsCard(
-                    title = "Volume Leveler",
+                    title = stringResource(R.string.dolby_leveler_section),
                     icon = Icons.Default.VolumeDown
                 ) {
                     ModernSettingSwitch(
@@ -329,7 +329,7 @@ private fun ModernAdvancedSettingsContent(
             if (state.settings.currentProfile != 0) {
                 item {
                     ModernSettingsCard(
-                        title = "Surround Virtualizer",
+                        title = stringResource(R.string.dolby_surround_section),
                         icon = Icons.Default.Headphones
                     ) {
                         if (state.isOnSpeaker) {
@@ -367,7 +367,7 @@ private fun ModernAdvancedSettingsContent(
                 
                 item {
                     ModernSettingsCard(
-                        title = "Dialogue Enhancement",
+                        title = stringResource(R.string.dolby_dialogue_section),
                         icon = Icons.Default.RecordVoiceOver
                     ) {
                         ModernSettingSwitch(

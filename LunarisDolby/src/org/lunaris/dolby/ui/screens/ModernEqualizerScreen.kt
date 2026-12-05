@@ -300,8 +300,7 @@ private fun ModernEqualizerContent(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "This ${state.currentPreset.bandMode.displayName} preset cannot be edited in ${state.bandMode.displayName} mode. " +
-                                  "Switch to ${state.currentPreset.bandMode.displayName} or select a compatible preset.",
+                            text = stringResource(R.string.dolby_band_mismatch_message, state.currentPreset.bandMode.bandCount, state.bandMode.bandCount),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
@@ -320,7 +319,7 @@ private fun ModernEqualizerContent(
             Column(modifier = Modifier.padding(20.dp)) {
                 EqualizerSectionHeader(
                     icon = Icons.Default.Visibility,
-                    title = "Equalizer View",
+                    title = stringResource(R.string.dolby_eq_view),
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
                 
@@ -329,7 +328,7 @@ private fun ModernEqualizerContent(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     ViewModeTile(
-                        title = "Curve",
+                        title = stringResource(R.string.dolby_eq_curve),
                         icon = Icons.Default.ShowChart,
                         isSelected = viewMode == EqualizerViewMode.CURVE,
                         onClick = { onViewModeChange(EqualizerViewMode.CURVE) },
@@ -337,7 +336,7 @@ private fun ModernEqualizerContent(
                     )
                     
                     ViewModeTile(
-                        title = "Sliders",
+                        title = stringResource(R.string.dolby_eq_sliders),
                         icon = Icons.Default.Tune,
                         isSelected = viewMode == EqualizerViewMode.SLIDERS,
                         onClick = { onViewModeChange(EqualizerViewMode.SLIDERS) },
@@ -416,8 +415,8 @@ private fun CurveViewContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (canEdit) "Interactive Frequency Response" 
-                          else "Frequency Response (Read-only)",
+                    text = if (canEdit) stringResource(R.string.dolby_response_interactive)
+                          else stringResource(R.string.dolby_response_readonly),
                     style = MaterialTheme.typography.titleMediumEmphasized,
                     color = if (canEdit) MaterialTheme.colorScheme.onSurface
                           else MaterialTheme.colorScheme.onSurfaceVariant
@@ -428,7 +427,7 @@ private fun CurveViewContent(
                           else MaterialTheme.colorScheme.errorContainer
                 ) {
                     Text(
-                        text = "${state.bandMode.bandCount} bands",
+                        text = stringResource(R.string.dolby_band_count, state.bandMode.bandCount),
                         style = MaterialTheme.typography.labelMediumEmphasized,
                         color = if (canEdit) MaterialTheme.colorScheme.onSecondaryContainer
                               else MaterialTheme.colorScheme.onErrorContainer,
@@ -438,9 +437,9 @@ private fun CurveViewContent(
             }
             Text(
                 text = if (canEdit) 
-                    "Drag the control points to adjust gain (±15 dB) • ${getFrequencyRange(state.bandGains)}"
+                    stringResource(R.string.dolby_response_hint, getFrequencyRange(state.bandGains))
                 else
-                    "Read-only view • Band mode mismatch",
+                    stringResource(R.string.dolby_response_mismatch),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (canEdit) MaterialTheme.colorScheme.onSurfaceVariant
                       else MaterialTheme.colorScheme.error,
@@ -872,14 +871,18 @@ private fun BandAdjustButton(
     }
 }
 
+@Composable
 private fun formatFrequency(frequency: Int): String =
-    if (frequency >= 1000) "%.1f kHz".format(frequency / 1000f) else "$frequency Hz"
+    if (frequency >= 1000) stringResource(R.string.dolby_frequency_khz, frequency / 1000f)
+    else stringResource(R.string.dolby_frequency_hz, frequency)
 
+@Composable
 private fun formatGain(gain: Float): String {
     val rounded = Math.round(gain * 10f) / 10f
-    return if (rounded > 0f) "+%.1f dB".format(rounded) else "%.1f dB".format(rounded + 0f)
+    return if (rounded > 0f) stringResource(R.string.dolby_gain_positive, rounded) else stringResource(R.string.dolby_gain, rounded + 0f)
 }
 
+@Composable
 private fun getFrequencyRange(bandGains: List<BandGain>): String {
     if (bandGains.isEmpty()) return ""
     return "${formatFrequency(bandGains.minOf { it.frequency })} - " +
@@ -1086,7 +1089,7 @@ private fun BandModeTile(
             Spacer(modifier = Modifier.height(6.dp))
             
             Text(
-                text = mode.displayName,
+                text = stringResource(R.string.dolby_band_count, mode.bandCount),
                 style = if (isSelected) MaterialTheme.typography.labelSmallEmphasized
                     else MaterialTheme.typography.labelSmall,
                 color = if (isSelected)

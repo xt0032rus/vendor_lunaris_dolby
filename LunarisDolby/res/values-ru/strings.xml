@@ -192,4 +192,25 @@
     <string name="dolby_autoeq_search">Поиск</string>
     <string name="dolby_autoeq_active">Активный профиль</string>
     <string name="dolby_autoeq_selected">Выбранный профиль</string>
+    <!-- Additional interface translations -->
+    <string name="dolby_credits">Авторы</string>
+    <string name="dolby_more_options">Другие действия</string>
+    <string name="dolby_save_preset">Сохранить пресет</string>
+    <string name="dolby_equalizer_summary">Настройте звучание на каждой частоте</string>
+    <string name="dolby_advanced_summary">Точная настройка параметров звучания</string>
+    <string name="dolby_summary">Погрузитесь в объёмный звук</string>
+    <string name="dolby_profile_dynamic_summary">Автоматически подстраивается под воспроизводимый звук</string>
+    <string name="band_tuner">Точная настройка полос</string>
+    <string name="band_tuner_desc">Выбирайте полосы и настраивайте усиление с шагом 0,1 дБ</string>
+    <string name="band_tuner_position">Полоса %1$d из %2$d</string>
+    <string name="band_tuner_label">Полоса %1$d · %2$s</string>
+    <string name="band_tuner_previous">Предыдущая полоса</string>
+    <string name="band_tuner_next">Следующая полоса</string>
+    <string name="band_tuner_decrement">−0,1 дБ</string>
+    <string name="band_tuner_reset">0 дБ</string>
+    <string name="band_tuner_increment">+0,1 дБ</string>
+    <string name="dolby_ieq_off_summary">Текущий профиль без интеллектуального эквалайзера.</string>
+    <string name="dolby_ieq_detailed_summary">Подчёркивает мелкие детали и чёткость звука.</string>
+    <string name="dolby_ieq_balanced_summary">Сохраняет баланс низких, средних и высоких частот.</string>
+    <string name="dolby_ieq_warm_summary">Делает звучание мягче и теплее.</string>
 </resources>

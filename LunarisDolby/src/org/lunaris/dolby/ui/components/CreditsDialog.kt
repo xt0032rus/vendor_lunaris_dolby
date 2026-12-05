@@ -7,6 +7,10 @@
 
 package org.lunaris.dolby.ui.components
 
+import org.lunaris.dolby.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -86,44 +90,44 @@ fun CreditsDialog(
         Contributor(
             name = "Ghost",
             githubUsername = "Ghosuto",
-            contribution = "Rewrite Dolby in Compose (Lunaris Dolby)",
+            contribution = stringResource(R.string.dolby_credit_compose),
             isHighlighted = true
         ),
         Contributor(
             name = "Adithya R",
             githubUsername = "adithya2306",
-            contribution = "AOSPA Dolby Manager (Initial Code)",
+            contribution = stringResource(R.string.dolby_credit_aospa),
             isHighlighted = true
         ),
         Contributor(
             name = "Kenway",
             githubUsername = "kenway214",
-            contribution = "Base & Treble Changes, EQ Tuning",
+            contribution = stringResource(R.string.dolby_credit_eq),
             isHighlighted = true
         ),
         Contributor(
             name = "tranQuila",
             githubUsername = "MrTopia",
-            contribution = "Adding per-device dolby state memory",
+            contribution = stringResource(R.string.dolby_credit_memory),
             isHighlighted = true
         ),
         Contributor(
             name = "Pablo Escobar",
             githubUsername = "pabloescobar-reborn",
-            contribution = "AutoEQ headphone correction profiles",
+            contribution = stringResource(R.string.dolby_credit_autoeq),
             isHighlighted = true
         )
     )
     
     val translationEntries = listOf(
-        translation("Spanish (Spain)", t("sm6150-dreams")),
-        translation("Portuguese (Brazil)", t("SMarcosS", "S-Marcos-S")),
-        translation("Indonesian", t("Alhaidar Latif", "zylhdrXP")),
-        translation("Polish", t("Kacper", "ziomek3120"), t("rehork")),
-        translation("Traditional Chinese", t("DenlNister", "nnn950711")),
-        translation("Turkish", t("Ümit Taylan", "jinetty")),
-        translation("Russian", t("Dmitry", "dkpost3")),
-        translation("Persian", t("Arman Altafi", "Arman-ATI"))
+        translation(stringResource(R.string.dolby_language_es), t("sm6150-dreams")),
+        translation(stringResource(R.string.dolby_language_pt), t("SMarcosS", "S-Marcos-S")),
+        translation(stringResource(R.string.dolby_language_id), t("Alhaidar Latif", "zylhdrXP")),
+        translation(stringResource(R.string.dolby_language_pl), t("Kacper", "ziomek3120"), t("rehork")),
+        translation(stringResource(R.string.dolby_language_zh), t("DenlNister", "nnn950711")),
+        translation(stringResource(R.string.dolby_language_tr), t("Ümit Taylan", "jinetty")),
+        translation(stringResource(R.string.dolby_language_ru), t("Dmitry", "dkpost3")),
+        translation(stringResource(R.string.dolby_language_fa), t("Arman Altafi", "Arman-ATI"))
     )
     
     Dialog(
@@ -168,7 +172,7 @@ fun CreditsDialog(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "Credits & Contributors",
+                            text = stringResource(R.string.dolby_contributors_title),
                             style = MaterialTheme.typography.headlineMediumEmphasized,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -203,7 +207,7 @@ fun CreditsDialog(
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(
-                                    text = "Thank you to all contributors who made this project possible!",
+                                    text = stringResource(R.string.dolby_contributors_thanks),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
@@ -249,7 +253,7 @@ fun CreditsDialog(
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "View on GitHub",
+                                        text = stringResource(R.string.dolby_view_github),
                                         style = MaterialTheme.typography.titleMediumEmphasized,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
@@ -270,7 +274,7 @@ fun CreditsDialog(
                     }
                     item {
                         Text(
-                            text = "Main Contributors",
+                            text = stringResource(R.string.dolby_main_contributors),
                             style = MaterialTheme.typography.titleMediumEmphasized,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
@@ -281,7 +285,7 @@ fun CreditsDialog(
                     }
                     item {
                         Text(
-                            text = "Translation Contributors",
+                            text = stringResource(R.string.dolby_translation_contributors),
                             style = MaterialTheme.typography.titleMediumEmphasized,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
@@ -337,13 +341,13 @@ fun CreditsDialog(
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Missing your language?",
+                                            text = stringResource(R.string.dolby_missing_language),
                                             style = MaterialTheme.typography.titleMediumEmphasized,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
-                                            text = "Help us make Lunaris Dolby better in your language! Submit or update translations on GitHub.",
+                                            text = stringResource(R.string.dolby_translation_help),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
@@ -368,7 +372,7 @@ fun CreditsDialog(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Submit a Pull Request")
+                                    Text(stringResource(R.string.dolby_submit_translation))
                                 }
                             }
                         }
@@ -397,7 +401,7 @@ fun CreditsDialog(
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = "And all other contributors",
+                                    text = stringResource(R.string.dolby_other_contributors),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -405,7 +409,7 @@ fun CreditsDialog(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Check the GitHub repository for the complete list",
+                                    text = stringResource(R.string.dolby_contributors_list),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center
@@ -438,7 +442,7 @@ fun CreditsDialog(
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Close")
+                        Text(stringResource(R.string.dolby_close))
                     }
                 }
             }
