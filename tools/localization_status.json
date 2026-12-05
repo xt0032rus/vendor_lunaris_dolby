@@ -1,0 +1,174 @@
+{
+  "base_strings": 333,
+  "advertised_locales": [
+    "en",
+    "ru",
+    "es",
+    "pt",
+    "fr",
+    "de",
+    "it",
+    "ar",
+    "hi",
+    "bn",
+    "zh-Hans",
+    "zh-Hant",
+    "ja",
+    "ko",
+    "id",
+    "tr",
+    "vi",
+    "th",
+    "pl",
+    "fa",
+    "uk"
+  ],
+  "original_translations_preserved": true,
+  "new_translations": "machine-assisted; native-speaker review required",
+  "sentence_segmentation": true,
+  "format_parameters_preserved": true,
+  "russian_translation_unchanged": true,
+  "models_in_apk": false,
+  "runtime_translation_network_requests": false,
+  "source_seeds": "Existing local translations and matching Vietnamese/Traditional Chinese strings from Fleur-Project/packages_apps_LunarisDolby",
+  "model": "NLLB-200 distilled 600M via CTranslate2, used only during preparation",
+  "upstream_seeds_url": "https://github.com/Fleur-Project/packages_apps_LunarisDolby",
+  "model_source": "https://huggingface.co/entai2965/nllb-200-distilled-600M-ctranslate2",
+  "machine_added_locales": [
+    {
+      "locale": "es",
+      "folder": "values-es",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "pt",
+      "folder": "values-pt",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "fr",
+      "folder": "values-fr",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "de",
+      "folder": "values-de",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "it",
+      "folder": "values-it",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "ar",
+      "folder": "values-ar",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "hi",
+      "folder": "values-hi",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "bn",
+      "folder": "values-bn",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "zh-CN",
+      "folder": "values-b+zh+Hans",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "zh-TW",
+      "folder": "values-b+zh+Hant",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "ja",
+      "folder": "values-ja",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 2
+    },
+    {
+      "locale": "ko",
+      "folder": "values-ko",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "id",
+      "folder": "values-in",
+      "coverage": 333,
+      "new_strings": 158,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "tr",
+      "folder": "values-tr",
+      "coverage": 333,
+      "new_strings": 177,
+      "retried_sentences": 1
+    },
+    {
+      "locale": "vi",
+      "folder": "values-vi",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "th",
+      "folder": "values-th",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "pl",
+      "folder": "values-pl",
+      "coverage": 333,
+      "new_strings": 177,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "fa",
+      "folder": "values-fa",
+      "coverage": 333,
+      "new_strings": 168,
+      "retried_sentences": 0
+    },
+    {
+      "locale": "uk",
+      "folder": "values-uk",
+      "coverage": 333,
+      "new_strings": 333,
+      "retried_sentences": 0
+    }
+  ],
+  "native_speaker_review": "Pending for machine-assisted additions; structural checks do not certify linguistic quality.",
+  "technical_brand_names_preserved_in_machine_additions": true
+}

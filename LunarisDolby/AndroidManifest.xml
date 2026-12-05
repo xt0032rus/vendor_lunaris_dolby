@@ -18,6 +18,8 @@
     <application
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
+        android:supportsRtl="true"
+        android:localeConfig="@xml/locales_config"
         android:label="@string/dolby_title"
         android:enableOnBackInvokedCallback="true"
         android:persistent="true"

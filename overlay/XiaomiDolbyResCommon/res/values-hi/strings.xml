@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="dolby_profile_dynamic">गतिशील</string>
+    <string name="dolby_profile_video">फिल्म/वीडियो</string>
+    <string name="dolby_profile_music">संगीत</string>
+    <string name="dolby_profile_game1">खेल 1</string>
+    <string name="dolby_profile_game2">खेल 2</string>
+    <string name="dolby_profile_voice">आवाज़</string>
+</resources>

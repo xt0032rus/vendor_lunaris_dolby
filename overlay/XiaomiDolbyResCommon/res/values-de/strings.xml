@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="dolby_profile_dynamic">Dynamische</string>
+    <string name="dolby_profile_video">Film/Video</string>
+    <string name="dolby_profile_music">Musik</string>
+    <string name="dolby_profile_game1">Spiel 1</string>
+    <string name="dolby_profile_game2">Spiel 2</string>
+    <string name="dolby_profile_voice">Sprache</string>
+</resources>

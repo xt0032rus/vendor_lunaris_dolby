@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="dolby_profile_dynamic">动态</string>
+    <string name="dolby_profile_video">电影/视频</string>
+    <string name="dolby_profile_music">音乐</string>
+    <string name="dolby_profile_game1">游戏 1</string>
+    <string name="dolby_profile_game2">游戏 2</string>
+    <string name="dolby_profile_voice">人声</string>
+</resources>

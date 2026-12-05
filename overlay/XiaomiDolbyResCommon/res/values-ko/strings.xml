@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="dolby_profile_dynamic">역동성</string>
+    <string name="dolby_profile_video">영화/비디오</string>
+    <string name="dolby_profile_music">음악</string>
+    <string name="dolby_profile_game1">게임 1</string>
+    <string name="dolby_profile_game2">게임 2</string>
+    <string name="dolby_profile_voice">음성</string>
+</resources>

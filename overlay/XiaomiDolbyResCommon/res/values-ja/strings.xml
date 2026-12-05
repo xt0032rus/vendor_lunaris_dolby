@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="dolby_profile_dynamic">ダイナミック</string>
+    <string name="dolby_profile_video">映画/ビデオ</string>
+    <string name="dolby_profile_music">音楽</string>
+    <string name="dolby_profile_game1">ゲーム 1</string>
+    <string name="dolby_profile_game2">ゲーム 2</string>
+    <string name="dolby_profile_voice">音声</string>
+</resources>
